@@ -88,6 +88,9 @@
 .consortium-logo { display:block;position:relative;width:clamp(88px,11vw,146px);aspect-ratio:2.85;overflow:hidden }
 .consortium-logo img { position:absolute;width:151%;height:auto;left:-24%;top:-27%;filter:brightness(0) invert(1) }
 .header-logos a:focus-visible { outline:2px solid #fff;outline-offset:3px }
+@media(min-width:1050px){
+  .header-logos{margin-left:clamp(16px,calc((100vw - 1050px) / 8),64px)}
+}
 @media(max-width:900px){
   header{height:auto;min-height:92px;padding-block:12px;flex-wrap:wrap;gap:10px}
   .header-end{max-width:100%;flex-wrap:wrap;gap:8px}
