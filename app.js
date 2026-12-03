@@ -628,7 +628,13 @@
   resizer.addEventListener('keydown',function(event){if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;event.preventDefault();var width=parseFloat(getComputedStyle(workspace).getPropertyValue('--story-width'))||440;setStoryWidth(width+(event.key==='ArrowLeft'?20:-20),true);});
   window.addEventListener('resize',function(){var current=Number(localStorage.getItem('goya-story-width'))||440;setStoryWidth(current,false);});
   var languageButtons=document.querySelectorAll('#visit-language button');
+  document.getElementById('open-credits').addEventListener('click',function () {
+    document.getElementById('credits-dialog').showModal();
+  });
   var textLabels=[
+    ['#open-credits','Créditos','Credits','Crédits'],
+    ['#credits-title','Créditos','Credits','Crédits'],
+    ['#credits-dialog form button','Cerrar','Close','Fermer'],
     ['.kicker','FUENDETODOS · VISITA VIRTUAL','FUENDETODOS · VIRTUAL TOUR',"FUENDETODOS · VISITE VIRTUELLE"],
     ['header h1','Casa natal de Goya','Goya’s birthplace',"Maison natale de Goya"],
     ['.mobile-select-label','Ámbito de la visita','Tour area',"Espace de la visite"],
