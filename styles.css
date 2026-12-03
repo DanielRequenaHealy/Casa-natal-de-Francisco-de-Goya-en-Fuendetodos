@@ -23,7 +23,7 @@
 @media(max-width:900px){.workspace{display:flex}.rail #point-list{display:flex;align-items:stretch}.point-group{flex:0 0 auto;border-top:0;border-right:1px solid #dce0da;padding:5px 0 6px}.point-group:first-child{padding-top:5px}.group-heading{font-size:.8rem;margin:0 10px 2px}.group-roman{font-size:1rem;min-width:auto}.group-floor{font-size:.72rem;margin:0 10px 4px}.point-group .point{display:inline-flex;vertical-align:top;white-space:normal;width:175px;min-height:82px;padding:7px;flex:0 0 175px}.point-detail{font-size:.72rem}}
 /* Logotipo blanco proporcionado por la Diputación, sobre la cabecera oscura. */
 .header-end{display:flex;align-items:center;gap:22px;flex:none}
-.credits-link{color:#edd7b5;background:transparent;border:0;padding:8px 0;font-size:.82rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.credits-link{color:#fff;background:transparent;border:0;padding:8px 0;font-size:.86rem;font-weight:650;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .credits-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .visit-language{display:inline-flex;gap:2px;padding:3px;border:1px solid #ffffff50;border-radius:999px;background:#0c2228;flex:none}
 .visit-language button{min-width:36px;min-height:30px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:#e5edec;font-size:.75rem;font-weight:750;cursor:pointer}
@@ -78,7 +78,7 @@
   .institution-logo{width:102px;height:30px}
   .institution-logo img{width:108px;top:-16px;left:-3px}
 }
-.header-logos { display:flex;align-items:center;gap:12px }
+.header-logos { display:flex;align-items:center;gap:clamp(12px,1.5vw,24px);margin-left:auto }
 .header-logos .fhecor-logo { width:clamp(72px,8vw,112px) }
 .header-logos .institution-logo { width:clamp(88px,11vw,142px);height:40px }
 .header-logos .institution-logo img { width:109%;top:50%;left:-4.5%;transform:translateY(-56%) }
@@ -89,11 +89,14 @@
 @media(max-width:900px){
   header{height:auto;min-height:70px;flex-wrap:wrap;gap:6px}
   .header-end{max-width:100%;flex-wrap:wrap;gap:8px}
-  .header-logos{gap:7px}
+  .header-logos{gap:12px}
   .header-logos .fhecor-logo{width:53px}
   .header-logos .institution-logo{width:74px;height:28px}
   .ifc-logo img{width:53px}
   .consortium-logo{width:58px}
+}
+@media(max-width:500px){
+  .header-end{width:100%}
 }
 .markdown-story p,.markdown-story blockquote { text-align:justify;white-space:pre-wrap }
 .markdown-story .story-author { text-align:right }
