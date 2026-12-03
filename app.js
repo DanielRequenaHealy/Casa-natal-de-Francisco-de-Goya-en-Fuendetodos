@@ -54,17 +54,24 @@
   var cameraPlan = document.getElementById('camera-plan');
   var cameraPlanImage = document.getElementById('camera-plan-image');
   var mapCone;
+  var axonometricCone;
   var mapHeading;
+  var plansVisible=true;
   var mapMarkers={
     2:[41,40.8],3:[70,42.6],4:[42.3,17.2],5:[67.7,20.6],
     6:[19,47.6],7:[47.3,12.7],8:[40.2,37],9:[62,45],10:[58.7,30.2],
     11:[18.4,42.3],12:[21.7,26.2]
   };
   var mapHeadings={2:3,3:0,4:275,5:22,6:39,7:90,8:86,9:90,10:90,11:74,12:129};
+  var axonometricMarkers={
+    2:[36,56],3:[25,67.5],4:[63.5,69.3],5:[51.8,78.8],
+    6:[36.3,38.3],7:[71,73],8:[42.3,53.5],9:[23.8,59],10:[44.3,67],
+    11:[39.8,24],12:[70.8,40]
+  };
   var mapFloors=[
-    {rooms:[2,3,4,5],arrival:2,label:'Planta baja',top:85.6,height:11},
-    {rooms:[6,7,8,9,10],arrival:8,label:'Planta primera',top:73.5,height:12.1},
-    {rooms:[11,12],arrival:12,label:'Falsa',top:65.8,height:7.7}
+    {rooms:[2,3,4,5],arrival:2,label:'Planta baja',top:85.6,height:11,axonometry:'baja'},
+    {rooms:[6,7,8,9,10],arrival:8,label:'Planta primera',top:73.5,height:12.1,axonometry:'primera'},
+    {rooms:[11,12],arrival:12,label:'Falsa',top:65.8,height:7.7,axonometry:'segunda'}
   ];
   var gl = canvas.getContext('webgl', { antialias: false });
   var state = { yaw: 0, pitch: 0, fov: 75, index: 0, texture: null, dragging: false, x: 0, y: 0, request: 0 };
@@ -451,6 +458,7 @@
     var image=new Image();
     image.alt=translate('Plano de ubicación de la cámara ')+String(point.numero).padStart(2,'0');
     mapCone=null;
+    axonometricCone=null;
     cameraPlan.replaceChildren();cameraPlanImage=image;
     var currentFloor=mapFloors.find(function (floor) { return floor.rooms.includes(point.numero); });
     if (currentFloor) {
@@ -458,6 +466,14 @@
       frame.className='map-frame';
       var controls=document.createElement('div');
       controls.className='map-controls';
+      var axonometry=document.createElement('div');
+      axonometry.className='map-frame map-axonometry';
+      var axonometricImage=new Image();
+      axonometricImage.alt=translate('Planta axonométrica')+' · '+translate(currentFloor.label);
+      axonometricImage.width=400;
+      axonometricImage.height=400;
+      axonometricImage.src='fotos/planta-'+currentFloor.axonometry+'-axonometrica.jpg';
+      axonometry.appendChild(axonometricImage);
       currentFloor.rooms.forEach(function (number) {
         var target=points.findIndex(function (room) { return room.numero===number; });
         if (target<0) return;
@@ -470,6 +486,10 @@
           mapCone.style.top=coordinates[1]+'%';
           mapHeading=mapHeadings[number];
           controls.appendChild(mapCone);
+          axonometricCone=mapCone.cloneNode();
+          axonometricCone.style.left=axonometricMarkers[number][0]+'%';
+          axonometricCone.style.top=axonometricMarkers[number][1]+'%';
+          axonometry.appendChild(axonometricCone);
           updateMapHeading();
         }
         var button=mapButton(target,pointTitle(points[target]));
@@ -478,6 +498,13 @@
         button.style.top=coordinates[1]+'%';
         if (number===point.numero) button.setAttribute('aria-current','location');
         controls.appendChild(button);
+        var marker=mapButton(target,pointTitle(points[target]));
+        marker.className='map-axonometric-room';
+        marker.textContent=String(number);
+        marker.style.left=axonometricMarkers[number][0]+'%';
+        marker.style.top=axonometricMarkers[number][1]+'%';
+        if (number===point.numero) marker.setAttribute('aria-current','location');
+        axonometry.appendChild(marker);
       });
       mapFloors.forEach(function (floor) {
         var target=points.findIndex(function (room) { return room.numero===floor.arrival; });
@@ -490,7 +517,31 @@
         controls.appendChild(button);
       });
       frame.append(image,controls);
-      cameraPlan.appendChild(frame);
+      var panel=document.createElement('div');
+      panel.className='map-panel';
+      var drawings=document.createElement('div');
+      drawings.className='map-drawings';
+      drawings.id='map-drawings';
+      drawings.append(axonometry,frame);
+      var toggle=document.createElement('button');
+      toggle.type='button';
+      toggle.className='map-visibility';
+      toggle.setAttribute('aria-controls',drawings.id);
+      function setPlanVisibility() {
+        drawings.hidden=!plansVisible;
+        var label=plansVisible?localized('Ocultar planos','Hide plans','Masquer les plans'):localized('Mostrar planos','Show plans','Afficher les plans');
+        toggle.setAttribute('aria-expanded',String(plansVisible));
+        toggle.setAttribute('aria-label',label);
+        toggle.title=label;
+        toggle.textContent=plansVisible?'▾':'▴';
+      }
+      toggle.addEventListener('click',function () {
+        plansVisible=!plansVisible;
+        setPlanVisibility();
+      });
+      setPlanVisibility();
+      panel.append(drawings,toggle);
+      cameraPlan.appendChild(panel);
     } else {
       cameraPlan.appendChild(image);
     }
@@ -508,6 +559,13 @@
   }
   function updateMapHeading() {
     if (mapCone) mapCone.style.rotate=(mapHeading+state.yaw*180/Math.PI)+'deg';
+    if (axonometricCone) {
+      var angle=mapHeading*Math.PI/180+state.yaw;
+      var right=Math.sin(angle),forward=Math.cos(angle);
+      var x=227*forward-120*right;
+      var y=111*forward+148*right;
+      axonometricCone.style.rotate=Math.atan2(x,-y)*180/Math.PI+'deg';
+    }
   }
   function select(i){
     var item=points[i];if(!item)return;

@@ -141,8 +141,18 @@
 .photo-dialog button[aria-disabled=true] { opacity:.45;cursor:default }
 .photo-dialog-nav { position:sticky;bottom:0;background:#f6f4ef }
 @media(max-width:600px){.photo-dialog img{max-height:55dvh}}
+.map-panel { display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:100% }
+.map-drawings { display:flex;align-items:flex-end;justify-content:flex-end;gap:8px;max-width:100% }
+.map-drawings[hidden] { display:none }
 .map-frame { position:relative;max-width:100% }
-.map-frame img { max-height:min(76vh,500px) }
+.map-frame img { max-height:min(calc(76vh - 40px),460px) }
+.map-axonometry { flex:none;width:clamp(112px,14vw,180px);overflow:hidden;border-radius:4px }
+.map-axonometry img { width:100%;height:auto }
+.map-axonometric-room,.map-visibility { pointer-events:auto;cursor:pointer;touch-action:manipulation }
+.map-axonometric-room { position:absolute;translate:-50% -50%;width:21px;height:21px;padding:0;border:1px solid #792b4b;border-radius:50%;background:#f2c1d2;color:#33222a;font-size:.7rem;font-weight:700 }
+.map-axonometric-room[aria-current] { background:#d77a9a;color:#26121b }
+.map-axonometric-room:hover,.map-axonometric-room:focus-visible { outline:2px solid #132b31;outline-offset:1px }
+.map-visibility { display:grid;place-items:center;width:34px;height:30px;padding:0;border:1px solid #ffffff80;border-radius:5px;background:#132b31;color:white;font-size:1.15rem }
 .map-controls { position:absolute;inset:0 }
 .map-room,.map-floor { pointer-events:auto;cursor:pointer;touch-action:manipulation }
 .map-room,.map-floor { position:absolute;padding:0;background:transparent;border:1px solid transparent }
@@ -151,7 +161,8 @@
 .map-room:hover,.map-floor:hover,.map-room:focus-visible,.map-floor:focus-visible { border-color:#704128;background:#bd76432b;outline:2px solid white }
 .map-cone { position:absolute;width:50px;height:50px;translate:-50% -50%;background:conic-gradient(from -29deg,#d77a9ac9 0deg 58deg,transparent 58deg);mask-image:radial-gradient(circle,transparent 0 11px,#000 12px 24px,transparent 25px);pointer-events:none }
 @media(max-width:900px){
-  .map-frame img{max-height:min(260px,48dvh)}
+  .map-frame img{max-height:min(220px,calc(48dvh - 36px))}
+  .map-axonometry{width:clamp(95px,23vw,145px)}
   .map-room{width:32px;height:32px}
   .map-cone{width:40px;height:40px;mask-image:radial-gradient(circle,transparent 0 8px,#000 9px 19px,transparent 20px)}
 }
