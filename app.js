@@ -632,7 +632,7 @@
     document.getElementById('credits-dialog').showModal();
   });
   var textLabels=[
-    ['#open-credits','Créditos','Credits','Crédits'],
+    ['#open-credits','Sobre la visita','About the tour','À propos de la visite'],
     ['#credits-title','Créditos','Credits','Crédits'],
     ['#credits-dialog form button','Cerrar','Close','Fermer'],
     ['.kicker','FUENDETODOS · VISITA VIRTUAL','FUENDETODOS · VIRTUAL TOUR',"FUENDETODOS · VISITE VIRTUELLE"],
