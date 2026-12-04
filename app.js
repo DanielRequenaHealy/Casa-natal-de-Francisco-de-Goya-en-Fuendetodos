@@ -484,7 +484,7 @@
     axonometricCone=null;
     cameraPlan.replaceChildren();
     cameraPlanImage=null;
-    if (point.numero===13) return;
+    if (point.numero===13||point.numero===14) return;
     var id=String(point.numero).padStart(2,'0');
     var currentFloor=mapFloors.find(function (floor) { return floor.rooms.includes(point.numero); });
     var path=currentFloor?'planos/navegacion/planta-'+id+'.png':point.planoCamara||'planos/'+id+'_mapa.png';
