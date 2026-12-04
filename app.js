@@ -56,22 +56,23 @@
   var mapCone;
   var axonometricCone;
   var mapHeading;
+  var mapProjection;
   var plansVisible=true;
   var mapMarkers={
-    2:[41,40.8],3:[70,42.6],4:[42.3,17.2],5:[67.7,20.6],
-    6:[19,47.6],7:[47.3,12.7],8:[40.2,37],9:[62,45],10:[58.7,30.2],
-    11:[18.4,42.3],12:[21.7,26.2]
+    2:[41,71],3:[69.9,74],4:[42,30],5:[67.8,35.9],
+    6:[19.1,82.8],7:[47.3,22.2],8:[40.1,64.5],9:[62,78.8],10:[58.7,53.1],
+    11:[18.3,73.8],12:[42.2,66.3]
   };
   var mapHeadings={2:3,3:0,4:275,5:22,6:39,7:90,8:86,9:90,10:90,11:74,12:129};
   var axonometricMarkers={
-    2:[36,56],3:[25,67.5],4:[63.5,69.3],5:[51.8,78.8],
-    6:[36.3,38.3],7:[71,73],8:[42.3,53.5],9:[23.8,59],10:[44.3,67],
-    11:[39.8,24],12:[70.8,40]
+    2:[31.6,64],3:[40,48],4:[60.5,76.4],5:[67.5,62],
+    6:[15.5,68.3],7:[70.3,72.7],8:[35.5,61],9:[33.6,45.8],10:[52,54.2],
+    11:[30.5,60.5],12:[45.5,48.4]
   };
   var mapFloors=[
-    {rooms:[2,3,4,5],arrival:2,label:'Planta baja',top:85.6,height:11,axonometry:'baja'},
-    {rooms:[6,7,8,9,10],arrival:8,label:'Planta primera',top:73.5,height:12.1,axonometry:'primera'},
-    {rooms:[11,12],arrival:12,label:'Falsa',top:65.8,height:7.7,axonometry:'segunda'}
+    {rooms:[2,3,4,5],arrival:2,label:'Planta baja',top:67.4,height:25,elevation:'baja',projection:[2,0.65,0.8,-1.2]},
+    {rooms:[6,7,8,9,10],arrival:8,label:'Planta primera',top:38.4,height:29,elevation:'primera',projection:[1.6,0.55,0.8,-1.25]},
+    {rooms:[11,12],arrival:12,label:'Falsa',top:20.5,height:17.9,elevation:'segunda',projection:[1.3,1,-1.2,0.65]}
   ];
   var gl = canvas.getContext('webgl', { antialias: false });
   var state = { yaw: 0, pitch: 0, fov: 75, index: 0, texture: null, dragging: false, x: 0, y: 0, request: 0 };
@@ -453,27 +454,36 @@
     }finally{if(bitmap)bitmap.close();if(tex)gl.deleteTexture(tex);}
   }
   function showCameraPlan(point){
-    var path=point.planoCamara||'planos/'+String(point.numero).padStart(2,'0')+'_mapa.png';
     cameraPlan.hidden=true;
-    var image=new Image();
-    image.alt=translate('Plano de ubicación de la cámara ')+String(point.numero).padStart(2,'0');
     mapCone=null;
     axonometricCone=null;
-    cameraPlan.replaceChildren();cameraPlanImage=image;
+    cameraPlan.replaceChildren();
+    cameraPlanImage=null;
+    if (point.numero===13) return;
+    var id=String(point.numero).padStart(2,'0');
     var currentFloor=mapFloors.find(function (floor) { return floor.rooms.includes(point.numero); });
+    var path=currentFloor?'planos/navegacion/planta-'+id+'.png':point.planoCamara||'planos/'+id+'_mapa.png';
+    var image=new Image();
+    image.alt=translate('Plano de ubicación de la cámara ')+String(point.numero).padStart(2,'0');
+    cameraPlanImage=image;
     if (currentFloor) {
       var frame=document.createElement('div');
-      frame.className='map-frame';
+      frame.className='map-frame map-plan';
       var controls=document.createElement('div');
       controls.className='map-controls';
+      var elevation=document.createElement('div');
+      elevation.className='map-frame map-elevation';
+      var elevationImage=new Image();
+      elevationImage.alt=localized('Alzado','Elevation','Élévation')+' · '+translate(currentFloor.label);
+      elevationImage.src='planos/navegacion/alzado-'+currentFloor.elevation+'.png';
+      elevation.appendChild(elevationImage);
       var axonometry=document.createElement('div');
       axonometry.className='map-frame map-axonometry';
       var axonometricImage=new Image();
       axonometricImage.alt=translate('Planta axonométrica')+' · '+translate(currentFloor.label);
-      axonometricImage.width=400;
-      axonometricImage.height=400;
-      axonometricImage.src='fotos/planta-'+currentFloor.axonometry+'-axonometrica.jpg';
+      axonometricImage.src='planos/navegacion/axono-'+id+'.png';
       axonometry.appendChild(axonometricImage);
+      mapProjection=currentFloor.projection;
       currentFloor.rooms.forEach(function (number) {
         var target=points.findIndex(function (room) { return room.numero===number; });
         if (target<0) return;
@@ -500,7 +510,6 @@
         controls.appendChild(button);
         var marker=mapButton(target,pointTitle(points[target]));
         marker.className='map-axonometric-room';
-        marker.textContent=String(number);
         marker.style.left=axonometricMarkers[number][0]+'%';
         marker.style.top=axonometricMarkers[number][1]+'%';
         if (number===point.numero) marker.setAttribute('aria-current','location');
@@ -514,7 +523,7 @@
         button.style.top=floor.top+'%';
         button.style.height=floor.height+'%';
         if (floor===currentFloor) button.setAttribute('aria-current','location');
-        controls.appendChild(button);
+        elevation.appendChild(button);
       });
       frame.append(image,controls);
       var panel=document.createElement('div');
@@ -522,7 +531,7 @@
       var drawings=document.createElement('div');
       drawings.className='map-drawings';
       drawings.id='map-drawings';
-      drawings.append(axonometry,frame);
+      drawings.append(frame,elevation,axonometry);
       var toggle=document.createElement('button');
       toggle.type='button';
       toggle.className='map-visibility';
@@ -547,7 +556,7 @@
     }
     image.onload=function(){if(cameraPlanImage===image)cameraPlan.hidden=false;};
     image.onerror=function(){if(cameraPlanImage===image)cameraPlan.hidden=true;};
-    image.src=point.numero===11||point.numero===12?path+'?v=2':path;
+    image.src=path;
   }
   function mapButton(index,label) {
     var button=document.createElement('button');
@@ -562,8 +571,8 @@
     if (axonometricCone) {
       var angle=mapHeading*Math.PI/180+state.yaw;
       var right=Math.sin(angle),forward=Math.cos(angle);
-      var x=227*forward-120*right;
-      var y=111*forward+148*right;
+      var x=mapProjection[0]*forward+mapProjection[1]*right;
+      var y=mapProjection[2]*forward+mapProjection[3]*right;
       axonometricCone.style.rotate=Math.atan2(x,-y)*180/Math.PI+'deg';
     }
   }
