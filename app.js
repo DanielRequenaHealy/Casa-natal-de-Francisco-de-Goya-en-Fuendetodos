@@ -51,6 +51,7 @@
   var canvas = document.getElementById('panorama');
   var missing = document.getElementById('missing');
   var loading = document.getElementById('loading');
+  var loadingDetail = document.getElementById('loading-detail');
   var cameraPlan = document.getElementById('camera-plan');
   var cameraPlanImage = document.getElementById('camera-plan-image');
   var mapCone;
@@ -419,7 +420,7 @@
     state.request+=1;var current=state.request;state.yaw=0;state.pitch=0;state.fov=75;
     updateMapHeading();
     if(state.texture&&gl){gl.deleteTexture(state.texture);state.texture=null;}
-    missing.hidden=true;loading.hidden=false;
+    missing.hidden=true;loading.hidden=false;loadingDetail.hidden=true;
     document.getElementById('missing-name').textContent=pointTitle(point);
     function fail(message){if(current!==state.request)return;state.panoramaError=message;loading.hidden=true;missing.hidden=false;document.getElementById('missing-help').textContent=translate(message);}
     if(!gl){fail('Este navegador no admite la visualización WebGL.');return;}
@@ -432,6 +433,7 @@
       standard.replace('panoramas/4096/','panoramas/8192/'):point.panorama;
     var sources=Array.from(new Set([preview,fullSize,standard]));
     for (var source of sources) {
+      if (state.texture) loadingDetail.hidden=false;
       try {
         await showPanoramaTexture(source,limit,signal,current);
         if (signal.aborted) return;
@@ -440,6 +442,7 @@
         if (signal.aborted) return;
       }
     }
+    if(current===state.request) loadingDetail.hidden=true;
     // Las panorámicas sin copia optimizada conservan la carga desde el original.
     if(current===state.request&&!state.texture&&!sources.includes(point.panorama)) {
       try { await showPanoramaTexture(point.panorama,limit,signal,current); }
@@ -721,6 +724,7 @@
     document.getElementById('credits-dialog').showModal();
   });
   var textLabels=[
+    ['#loading-detail','Cargando imagen en alta calidad…','Loading high-quality image…','Chargement de l’image haute qualité…'],
     ['#open-credits','Sobre la visita','About the tour','À propos de la visite'],
     ['#credits-title','Créditos','Credits','Crédits'],
     ['#credits-dialog form button','Cerrar','Close','Fermer'],
