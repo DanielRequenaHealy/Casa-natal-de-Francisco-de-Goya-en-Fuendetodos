@@ -426,13 +426,16 @@
     if(!point.panorama){fail('Añade una ruta de imagen en datos/fichas.js.');return;}
     var limit=panoramaTextureLimit();
     var signal=state.abort.signal;
-    var preview=point.panorama.replace(/^panoramas\/(?=\d{2}\.jpg$)/,'panoramas/4096/');
-    var fullSize=limit<=4096?preview:limit<=8192?
-      preview.replace('panoramas/4096/','panoramas/8192/'):point.panorama;
-    var sources=Array.from(new Set([preview,fullSize]));
+    var preview=point.panorama.replace(/^panoramas\/(?=\d{2}\.jpg$)/,'panoramas/2048/');
+    var standard=preview.replace('panoramas/2048/','panoramas/4096/');
+    var fullSize=limit<=4096?standard:limit<=8192?
+      standard.replace('panoramas/4096/','panoramas/8192/'):point.panorama;
+    var sources=Array.from(new Set([preview,fullSize,standard]));
     for (var source of sources) {
       try {
         await showPanoramaTexture(source,limit,signal,current);
+        if (signal.aborted) return;
+        if (source===fullSize) break;
       } catch (error) {
         if (signal.aborted) return;
       }
