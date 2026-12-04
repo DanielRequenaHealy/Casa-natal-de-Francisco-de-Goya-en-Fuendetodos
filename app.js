@@ -424,12 +424,32 @@
     function fail(message){if(current!==state.request)return;state.panoramaError=message;loading.hidden=true;missing.hidden=false;document.getElementById('missing-help').textContent=translate(message);}
     if(!gl){fail('Este navegador no admite la visualización WebGL.');return;}
     if(!point.panorama){fail('Añade una ruta de imagen en datos/fichas.js.');return;}
+    var limit=panoramaTextureLimit();
+    var signal=state.abort.signal;
+    var preview=point.panorama.replace(/^panoramas\/(?=\d{2}\.jpg$)/,'panoramas/4096/');
+    var fullSize=limit<=4096?preview:limit<=8192?
+      preview.replace('panoramas/4096/','panoramas/8192/'):point.panorama;
+    var sources=Array.from(new Set([preview,fullSize]));
+    for (var source of sources) {
+      try {
+        await showPanoramaTexture(source,limit,signal,current);
+      } catch (error) {
+        if (signal.aborted) return;
+      }
+    }
+    // Las panorámicas sin copia optimizada conservan la carga desde el original.
+    if(current===state.request&&!state.texture&&!sources.includes(point.panorama)) {
+      try { await showPanoramaTexture(point.panorama,limit,signal,current); }
+      catch (error) { if (signal.aborted) return; }
+    }
+    if (!state.texture) fail('Este dispositivo no pudo procesar la imagen original. Para esta vista hará falta una versión de menor tamaño.');
+  }
+  async function showPanoramaTexture(source,limit,signal,current) {
     var bitmap=null,tex=null;
     try{
-      var response=await fetch(point.panorama,{signal:state.abort.signal});if(!response.ok)throw new Error('Archivo no encontrado');
+      var response=await fetch(source,{signal:signal});if(!response.ok)throw new Error('Archivo no encontrado');
       var blob=await response.blob();if(current!==state.request)return;
       var size=await imageDimensions(blob);
-      var limit=panoramaTextureLimit();
       if(!Number.isFinite(limit)||limit<1)throw new Error('Límite de textura desconocido');
       if(!window.createImageBitmap)throw new Error('Este navegador no permite adaptar imágenes grandes');
       var options={imageOrientation:'flipY'};
@@ -448,9 +468,8 @@
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      if(state.texture)gl.deleteTexture(state.texture);
       state.texture=tex;tex=null;loading.hidden=true;missing.hidden=true;draw();
-    }catch(e){
-      fail(e.message==='Archivo no encontrado'?'No se encuentra '+point.panorama+'. Comprueba el nombre del archivo.':'Este dispositivo no pudo procesar la imagen original. Para esta vista hará falta una versión de menor tamaño.');
     }finally{if(bitmap)bitmap.close();if(tex)gl.deleteTexture(tex);}
   }
   function showCameraPlan(point){
