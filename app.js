@@ -72,7 +72,7 @@
   var mapFloors=[
     {rooms:[2,3,4,5],arrival:2,label:'Planta baja',top:67.4,height:25,elevation:'baja',projection:[2,0.65,0.8,-1.2]},
     {rooms:[6,7,8,9,10],arrival:8,label:'Planta primera',top:38.4,height:29,elevation:'primera',projection:[1.6,0.55,0.8,-1.25]},
-    {rooms:[11,12],arrival:12,label:'Falsa',top:20.5,height:17.9,elevation:'segunda',projection:[1.3,1,-1.2,0.65]}
+    {rooms:[11,12],arrival:12,label:'Falsa',top:20.5,height:17.9,elevation:'segunda',projection:[0.6464,0.4113,0.3919,-0.9645]}
   ];
   var gl = canvas.getContext('webgl', { antialias: false });
   var state = { yaw: 0, pitch: 0, fov: 75, index: 0, texture: null, dragging: false, x: 0, y: 0, request: 0 };
