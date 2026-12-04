@@ -142,7 +142,8 @@
 .photo-dialog-nav { position:sticky;bottom:0;background:#f6f4ef }
 @media(max-width:600px){.photo-dialog img{max-height:55dvh}}
 .map-panel { display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:100% }
-.map-drawings { --drawing-width:min(170px,29dvh,calc((100vw - 42px) / 2));display:grid;grid-template-columns:repeat(2,var(--drawing-width));grid-template-areas:". plan" "elevation axonometry";align-items:end;gap:6px;max-width:100% }
+.camera-plan:has(.map-panel) { container-type:inline-size }
+.map-drawings { --drawing-width:min(190px,29dvh,calc((100cqw - 6px) / 2));display:grid;grid-template-columns:repeat(2,var(--drawing-width));grid-template-areas:". plan" "elevation axonometry";align-items:end;gap:6px;max-width:100% }
 .map-drawings[hidden] { display:none }
 .map-frame { position:relative;max-width:100% }
 .map-plan { grid-area:plan }
@@ -161,7 +162,8 @@
 .map-room:hover,.map-floor:hover,.map-room:focus-visible,.map-floor:focus-visible { border-color:#704128;background:#bd76432b;outline:2px solid white }
 .map-cone { position:absolute;width:50px;height:50px;translate:-50% -50%;background:conic-gradient(from -29deg,#d77a9ac9 0deg 58deg,transparent 58deg);mask-image:radial-gradient(circle,transparent 0 11px,#000 12px 24px,transparent 25px);pointer-events:none }
 @media(max-width:900px){
-  .map-drawings{--drawing-width:min(105px,19dvh,30vw)}
+  .camera-plan:has(.map-panel){max-height:min(285px,95%)}
+  .map-drawings{--drawing-width:min(116px,20dvh,32vw)}
   .map-room{width:32px;height:32px}
   .map-cone{width:40px;height:40px;mask-image:radial-gradient(circle,transparent 0 8px,#000 9px 19px,transparent 20px)}
 }
