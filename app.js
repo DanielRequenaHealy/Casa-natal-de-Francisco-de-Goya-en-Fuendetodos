@@ -691,7 +691,7 @@
   function select(i){
     var item=points[i];if(!item)return;
     urbanView.hidden=true;
-    urbanEntry.hidden=item.numero!==0;
+    urbanEntry.hidden=![0,1,13,14].includes(item.numero);
     canvas.hidden=false;
     var story=document.querySelector('.story');
     if(state.storyTimer){clearTimeout(state.storyTimer);state.storyTimer=null;}
