@@ -133,6 +133,9 @@
 .credits-dialog { width:min(92vw,620px);padding:clamp(16px,4vw,32px) }
 .credits-dialog h2 { margin:0;font:normal 1.65rem Georgia,serif }
 .credits-dialog p { line-height:1.55 }
+.credits-content .credits-project { font:normal 1.2rem/1.35 Georgia,serif }
+.credits-content h3 { margin:18px 0 4px;font-size:1rem }
+.credits-content h3 + p { margin-top:0 }
 .photo-dialog figure { margin:12px 0 }
 .photo-dialog img { display:block;max-width:100%;max-height:68dvh;margin:auto;object-fit:contain }
 .photo-dialog figcaption { max-width:78ch;margin:12px auto 0;line-height:1.45 }
