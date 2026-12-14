@@ -168,7 +168,9 @@
     var figure=item.closest('figure');
     var caption=figure.querySelector('figcaption');
     var reference=figure.querySelector('.figure-ref');
-    enlargedPhoto.src=item.querySelector('img').src;
+    var thumbnail=item.querySelector('img');
+    enlargedPhoto.src=thumbnail.dataset.fullSrc||thumbnail.src;
+    photoDialog.classList.toggle('photo-dialog-wide',Boolean(thumbnail.dataset.fullSrc));
     enlargedPhoto.alt=caption?.textContent||item.querySelector('img').alt;
     photoCaption.replaceChildren();
     if (reference) photoCaption.append(reference.textContent+' ');
@@ -645,16 +647,22 @@
     heading.textContent=localized('Ortofotografías','Orthophotographs','Orthophotographies');
     body.lang=language;
     body.replaceChildren(paragraph,heading);
+    var gallery=document.createElement('div');
+    gallery.className='urban-photo-gallery';
+    body.appendChild(gallery);
     [1518,1519].forEach(function (number,index) {
       var figure=document.createElement('figure');
       var photo=new Image();
       photo.alt=localized('Ortofotografía de Fuendetodos','Orthophotograph of Fuendetodos','Orthophotographie de Fuendetodos')+' '+(index+1);
       photo.loading='lazy';
-      photo.src='assets/contexto-urbano/ortofoto-'+number+'.jpg';
+      photo.src='assets/contexto-urbano/ortofoto-'+number+'-miniatura.jpg';
+      photo.dataset.fullSrc='assets/contexto-urbano/ortofoto-'+number+'.jpg';
+      photo.width=480;
+      photo.height=360;
       var caption=document.createElement('figcaption');
       caption.textContent=photo.alt;
       figure.append(photoButton(photo),caption);
-      body.appendChild(figure);
+      gallery.appendChild(figure);
     });
   }
   function selectUrban() {
@@ -672,7 +680,6 @@
     mapCone=axonometricCone=null;
     urbanView.hidden=false;
     urbanEntry.hidden=true;
-    location.hash='contexto-urbano';
     renderNavigation();
     renderUrbanStory();
     var story=document.querySelector('.story');
@@ -875,5 +882,5 @@
   });
   applyLanguage('es');
   var matched=location.hash.match(/^#p(\d{1,2})$/);var number=matched?Number(matched[1]):0;var initialIndex=points.findIndex(function(point){return point.numero===number;});
-  if(location.hash==='#contexto-urbano')selectUrban();else select(initialIndex>=0?initialIndex:0);
+  select(initialIndex>=0?initialIndex:0);
 })();

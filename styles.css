@@ -190,6 +190,11 @@
 .urban-document iframe { width:100%;height:100%;border:0;background:#fff }
 .urban-map-scroll { overflow:auto;background:white }
 .urban-map-scroll img { display:block;width:100%;height:auto;max-width:none }
+.urban-photo-gallery { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px }
+.urban-photo-gallery figure { min-width:0;margin:0 }
+.urban-photo-gallery img { display:block;width:100%;height:auto;border-radius:4px }
+.photo-dialog-wide { width:96vw }
+.photo-dialog-wide img { max-height:72dvh }
 .urban-entry { position:absolute;right:16px;bottom:16px;z-index:3;display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:12px;width:min(310px,calc(100% - 32px));padding:8px 12px 8px 8px;border:1px solid #cfaa71;border-radius:8px;background:#132b31;color:#fff;text-align:left;cursor:pointer }
 .urban-entry[hidden] { display:none }
 .urban-entry:hover { background:#23434a }
