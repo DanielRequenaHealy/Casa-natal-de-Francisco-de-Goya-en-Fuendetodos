@@ -602,6 +602,7 @@
     }
   }
   var urbanView=document.getElementById('urban-view');
+  var urbanEntry=document.getElementById('urban-entry');
   var urbanTourist=document.getElementById('urban-tourist');
   var urbanHistoric=document.getElementById('urban-historic');
   var touristButton=document.getElementById('urban-tourist-button');
@@ -609,6 +610,11 @@
   var urbanPdf=document.getElementById('urban-pdf');
   var urbanMap=document.getElementById('urban-map');
   var urbanZoom=document.getElementById('urban-zoom');
+  urbanEntry.addEventListener('click',selectUrban);
+  document.getElementById('urban-back').addEventListener('click',function () {
+    select(points.findIndex(function (point) { return point.numero===0; }));
+    urbanEntry.focus({preventScroll:true});
+  });
   function urbanTitle() { return localized('Contexto urbano','Urban context','Contexte urbain'); }
   function showUrbanMap(historic) {
     urbanTourist.hidden=historic;
@@ -665,6 +671,7 @@
     cameraPlanImage=null;
     mapCone=axonometricCone=null;
     urbanView.hidden=false;
+    urbanEntry.hidden=true;
     location.hash='contexto-urbano';
     renderNavigation();
     renderUrbanStory();
@@ -672,17 +679,18 @@
     story.classList.remove('story-leave','story-enter');
     story.scrollTop=0;
     showUrbanMap(!urbanHistoric.hidden);
+    document.getElementById('urban-back').focus({preventScroll:true});
   }
   function select(i){
     var item=points[i];if(!item)return;
     urbanView.hidden=true;
+    urbanEntry.hidden=item.numero!==0;
     canvas.hidden=false;
     var story=document.querySelector('.story');
     if(state.storyTimer){clearTimeout(state.storyTimer);state.storyTimer=null;}
     story.classList.remove('story-leave','story-enter');
     state.index=i;
-    document.querySelector('.urban-point').setAttribute('aria-current','false');
-    document.querySelectorAll('.point:not(.urban-point)').forEach(function(button,n){button.setAttribute('aria-current',n===i?'true':'false');});
+    document.querySelectorAll('.point').forEach(function(button,n){button.setAttribute('aria-current',n===i?'true':'false');});
     document.getElementById('mobile-points').value=String(item.numero);
     location.hash='p'+String(item.numero).padStart(2,'0');
     function showNew(){
@@ -715,17 +723,6 @@
   function renderNavigation() {
     list.replaceChildren();
     mobile.replaceChildren();
-    var urbanButton=document.createElement('button');
-    urbanButton.type='button';
-    urbanButton.className='point urban-point';
-    urbanButton.textContent=urbanTitle();
-    urbanButton.setAttribute('aria-current',String(state.index===-1));
-    urbanButton.addEventListener('click',selectUrban);
-    list.appendChild(urbanButton);
-    var urbanOption=document.createElement('option');
-    urbanOption.value='urban';
-    urbanOption.textContent=urbanTitle();
-    mobile.appendChild(urbanOption);
     groups.forEach(function(group){
     var section=document.createElement('section');section.className='point-group';
     var options=document.createElement('optgroup');options.label=[group.roman,group.area,group.floor].filter(Boolean).map(translate).join(' · ')||translate('Ámbitos');
@@ -741,12 +738,12 @@
       var option=document.createElement('option');option.value=String(point.numero);option.textContent=point.numero+' · '+pointTitle(point);options.appendChild(option);
     });list.appendChild(section);mobile.appendChild(options);
     });
-    list.querySelectorAll('.point:not(.urban-point)').forEach(function (button,i) {
+    list.querySelectorAll('.point').forEach(function (button,i) {
       button.setAttribute('aria-current',String(i===state.index));
     });
-    mobile.value=state.index===-1?'urban':String(points[state.index]?.numero??0);
+    mobile.value=state.index===-1?'':String(points[state.index]?.numero??0);
   }
-  mobile.addEventListener('change',function(){if(mobile.value==='urban'){selectUrban();return;}var n=Number(mobile.value);var i=points.findIndex(function(point){return point.numero===n;});if(i>=0)select(i);});
+  mobile.addEventListener('change',function(){var n=Number(mobile.value);var i=points.findIndex(function(point){return point.numero===n;});if(i>=0)select(i);});
   document.querySelector('.mobile-story-link').addEventListener('click',function(){
     document.getElementById('story').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
   });
@@ -810,6 +807,9 @@
     document.getElementById('credits-dialog').showModal();
   });
   var textLabels=[
+    ['#urban-entry-label','Explorar Fuendetodos','Explore Fuendetodos','Explorer Fuendetodos'],
+    ['#urban-entry-detail','Mapas y ortofotografías','Maps and orthophotographs','Plans et orthophotographies'],
+    ['#urban-back','← Volver a la casa','← Back to the house','← Retour à la maison'],
     ['#urban-view-title','Contexto urbano','Urban context','Contexte urbain'],
     ['#urban-tourist-button','Mapa turístico','Tourist map','Carte touristique'],
     ['#urban-historic-button','Plano histórico','Historic map','Plan historique'],
