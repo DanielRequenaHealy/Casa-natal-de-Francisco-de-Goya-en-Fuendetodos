@@ -852,9 +852,17 @@
     ['#photo-dialog','aria-label','Visor de imágenes del ámbito','Image viewer',"Visionneuse d’images"],
     ['#visit-language','aria-label','Idioma','Language',"Langue"]
   ];
+  var creditsContent=document.querySelector('.credits-content');
+  var creditTranslations=Array.from(creditsContent.querySelectorAll('[data-en][data-fr]'),function (element) {
+    return {element:element,es:element.textContent,en:element.dataset.en,fr:element.dataset.fr};
+  });
   function applyLanguage(value) {
     language=value==='fr'||value==='en'?value:'es';
     document.documentElement.lang=language;
+    creditsContent.lang=language;
+    creditTranslations.forEach(function (credit) {
+      credit.element.textContent=credit[language];
+    });
     document.title=localized('Visita panorámica · Casa natal de Goya','Virtual tour · Goya’s birthplace','Visite virtuelle · Maison natale de Goya');
     languageButtons.forEach(function (button) {
       button.setAttribute('aria-pressed',String(button.value===language));

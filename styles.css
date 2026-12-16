@@ -139,6 +139,8 @@
 .credits-content h3 { margin:0 0 4px;color:#29474b;font-size:.95rem }
 .credits-content section p { margin:0 }
 .credits-content section p+p { margin-top:6px }
+.credit-name { font-weight:650 }
+.credit-role { display:block;color:#4e6263;font-size:.86rem;line-height:1.35 }
 .credits-wide { grid-column:1/-1 }
 @media(max-width:850px){.credits-content{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.credits-content{grid-template-columns:minmax(0,1fr)}}
